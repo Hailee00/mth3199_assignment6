@@ -3,11 +3,11 @@ function modal_animation
     total_mass = 4;
     tension_force = 10;
     string_length = 10;
-    damping_coeff = 0.3;
+    damping_coeff = 0.05; %0.3
 
     dx = string_length/(num_masses+1);
 
-    amplitude_Uf = 2;
+    amplitude_Uf = 0.5;%2
     omega_Uf = 2;
 
     %list of x points (including the two endpoints)
@@ -53,7 +53,11 @@ function modal_animation
     U0 = zeros(num_masses,1);
     dUdt0 = zeros(num_masses,1);
     V0 = [U0;dUdt0];
-    tspan = [0 30];
+    tspan = [0 60];
+
+    %uniform frame rate
+    fps = 30;
+    t_frames = tspan(1):1/fps:tspan(2);
 
     %mypath1 = 'C:\Users\sbechu\OneDrive - Olin College of Engineering\Documents\GitHub\mth3199_assignment6\';
 
@@ -61,6 +65,9 @@ function modal_animation
         omega = omega_r(mode);
         Ur = Ur_mat(:,mode);
         Ur = Ur/max(abs(Ur));
+
+        [~,k] = max(abs(Ur));
+        Ur = Ur*sign(Ur(k));
 
         Uf_func2 = @(t_in) amplitude_Uf*cos(omega*t_in);
         dUfdt_func2 = @(t_in) -omega*amplitude_Uf*sin(omega*t_in);
@@ -71,58 +78,59 @@ function modal_animation
         my_rate_func = @(t_in,V_in) string_rate_func01(t_in,V_in,string_params);
 
         [tlist,Vlist] = explicit_RK_variable_step_integration(my_rate_func,tspan,V0,h_ref,Fehlberg,p,error_desired);
-        Ulist = Vlist(:,1:num_masses);
+        % Ulist = Vlist(:,1:num_masses);
+        Ulist = interp1(tlist, Vlist(:,1:num_masses), t_frames);
+        U_mode = [0; Ur*max(abs(Ulist(:))); 0];
 
         fname = ['mode_animation_',num2str(mode),'.mp4'];
 
-        writerObj = VideoWriter(fname);
+        writerObj = VideoWriter(fname, 'MPEG-4');
+        writerObj.FrameRate = 2*fps;
+        writerObj.Quality = 100;
         open(writerObj);
-        fig1 = figure(1);
+        
+        fig1 = figure(1);clf
 
         set(fig1,'units','pixels', 'position',[100 100 1440 720]);
-        plot_lim = 1.1*max(abs(Ulist(:)));
+        plot_lim = 1.1*max(max(abs(Ulist(:))), amplitude_Uf);
+        
+        %simulation
+        ax1 = subplot(2,1,1);
+        actual = plot(xlist,zeros(size(xlist)),'b-o','LineWidth',1.5, ...
+                      'MarkerSize',6,'MarkerFaceColor','b');
+        legend(actual,{'Simulated string'},'Interpreter','latex','Location','northeast');
+        xlim([0 string_length]);
+        ylim([-plot_lim plot_lim]);
+        set(ax1,'XLimMode','manual','YLimMode','manual', ...
+                'TickLabelInterpreter','latex','FontSize',14);
+        xlabel(ax1,'$x$ (-)','Interpreter','latex');
+        ylabel(ax1,'$u$ (-)','Interpreter','latex');
+        title(ax1,sprintf('Vibrating String Driven at $\\omega_{%d} = %.3f$ (rad/s)',mode,omega), ...
+              'Interpreter','latex');
+        grid(ax1,'on');
 
-        subplot(2,1,1);
-        predicted = plot(xlist,zeros(size(xlist)), 'r-o','LineWidth', 1.5,'MarkerSize', 6);
-        xlabel('x (-)');
-        ylabel('y (-)');
-
-        title(['Predicted Mode Shape',num2str(mode)]);
-
+        ax2 = subplot(2,1,2);
+        predicted = plot(xlist,U_mode,'r-o','LineWidth',1.5, ...
+                         'MarkerSize',6,'MarkerFaceColor','r');
+        legend(predicted,{'Predicted mode shape'},'Interpreter','latex','Location','northeast'); 
         xlim([0 string_length]);
         ylim([-plot_lim plot_lim]);
 
-        %
-        subplot(2,1,2);
-        actual = plot(xlist,zeros(size(xlist)), 'bo.','LineWidth', 1.5,'MarkerSize', 6);
+        set(ax2,'XLimMode','manual','YLimMode','manual', ...
+                'TickLabelInterpreter','latex','FontSize',14);
+        xlabel(ax2,'$x$ (-)','Interpreter','latex');
+        ylabel(ax2,'$u$ (-)','Interpreter','latex');
+        title(ax2,sprintf('Predicted Mode Shape %d (Eigenvector)',mode),'Interpreter','latex');
+        grid(ax2,'on');
 
-        xlabel('x (-)');
-        ylabel('y (-)');
-
-        title('Vibrating String');
-
-        xlim([0 string_length]);
-        ylim([-plot_lim plot_lim]);
-
-        for i = 1:length(tlist)
+        for i = 1:length(t_frames)
             U_act = Ulist(i,:)';
-            Uf = Uf_func(tlist(i));
-            U_actual = [0;U_act;Uf];
-            
-            modal_amp = (Ur'*U_act)/(Ur'*Ur);
-            U_predicted = modal_amp*Ur;
-            U_mode = [0;U_predicted;0];
-
-            subplot(2,1,1);
-            set(predicted,'XData',xlist,'YData', U_mode);
-            subplot(2,1,2);
-            set(actual,'XData',xlist,'YData', U_actual);
-
+            Uf = Uf_func2(t_frames(i));
+            set(actual,'XData',xlist,'YData',[0; U_act; Uf]);
             drawnow;
-            current_frame = getframe(fig1);
-            writeVideo(writerObj,current_frame);
+            writeVideo(writerObj,getframe(fig1));
         end
-
+        
         close(writerObj);
         close(fig1);
 
