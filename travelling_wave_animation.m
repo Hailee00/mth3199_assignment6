@@ -59,6 +59,7 @@ function travelling_wave_animation
     fname = 'travelling_wave_animation.mp4';
     writerObj = VideoWriter(fname, 'MPEG-4');
     writerObj.FrameRate = fps;
+    writerObj.Quality = 100;
     open(writerObj);
 
     fig1 = figure(1); clf;
@@ -75,6 +76,11 @@ function travelling_wave_animation
 
     string_plot = plot(xlist, Ucurr(1,:),'Linewidth', 1.5);
     tracking_line = plot([0 0],[-ymax ymax],'r-.','Linewidth', 1.5);
+
+    legend([string_plot tracking_line], ...
+        {'Simulated string', ...
+         sprintf('Predicted pulse position ($c = %.2f$)',wavespeed)}, ...
+        'Interpreter','latex','FontSize',14,'Location','northwest');
 
     for i = 1:length(t_frames)
 
