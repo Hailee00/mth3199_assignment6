@@ -54,6 +54,31 @@ function wave_mode()
 
 
     %semilogy
+    n_list = mode:500;                  
+    err = zeros(size(n_list));
+
+    for i = 1:length(n_list)
+        string_params.n = n_list(i);
+        string_params.dx = string_length/(n_list(i)+1);
+
+        [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
+
+        lamda = sort(eig(K_mat,M_mat));
+        omega_disc = sqrt(lamda(mode));  
+
+        err(i) = abs(omega_cont_n - omega_disc);
+    end
+
+    figure();
+    semilogy(n_list,err,'LineWidth', 2)
+    hold on;
+    semilogy(n_list, err(end)*(n_list(end)./n_list), '--','LineWidth',2)
+    xlabel('Number of Masses, $n$ (-)', 'Interpreter', 'latex', 'FontSize',16);
+    ylabel('Error $|\omega_{cont}-\omega_{disc}|$ (rad/s)', 'Interpreter', 'latex', 'FontSize', 16)
+    title('Approximate Error for Mode 3 Frequency', 'Interpreter', 'latex', 'FontSize', 20)
+    set(gca,'TickLabelInterpreter','latex','FontSize',16);
+    legend('Error','$1/n$ reference', 'Interpreter', 'latex', 'FontSize', 14, 'Location', 'best' )
+
     
     % harmonics
     

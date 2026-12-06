@@ -41,22 +41,49 @@ function wave_mode()
 
          
         subplot(2,2,i);
-        plot(x_pos,x_cont(x_pos), 'k', 'LineWidth',); hold on;
-        if n <= 10
-        plot(x_d,[0;U_d;0],'-o','LineWidth',2,'MarkerSize',6);
-        else
-        plot(x_d,[0;U_d;0],'--','LineWidth',2);
-        end
-        leg{end+1} = sprintf('Discrete, $n = %d$',n);
-        
-    end
+        plot(x_pos,x_cont(x_pos), 'k', 'LineWidth', 2); hold on;
+        plot(x_d,[0;U_d;0],'r--o','LineWidth',2,'MarkerSize',6);
         xlabel('$x$ (-)','Interpreter','latex', 'FontSize', 16); 
         ylabel('$u$ (-)','Interpreter','latex', 'FontSize', 16);
-        title('Mode Shape Comparison of Continuous vs. Discrete', 'Interpreter', 'Latex', 'FontSize', 20)
-        legend(leg,'Interpreter', 'latex','Location','southeast','FontSize',12);
+        title(sprintf('$n = %d$ Masses',n), 'Interpreter', 'Latex', 'FontSize', 20)
+        legend({'Continuous',sprintf('Discrete, $n = %d$',n)},'Interpreter', 'latex','Location','southeast','FontSize',12);
         set(gca,'TickLabelInterpreter','latex','FontSize',16);
+        
+    end
+    sgtitle('Mode Shape 3: Continuous vs. Discrete Approximations','Interpreter','latex','FontSize',20);
+
 
     %semilogy
+    n_list = mode:500;                  
+    err = zeros(size(n_list));
+
+    for i = 1:length(n_list)
+        string_params.n = n_list(i);
+        string_params.dx = string_length/(n_list(i)+1);
+
+        [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
+
+        lamda = sort(eig(K_mat,M_mat));
+        omega_disc = sqrt(lamda(mode));  
+
+        err(i) = abs(omega_cont_n - omega_disc);
+    end
+
+    figure();hold on;
+    semilogy(n_list,err)
+    semilogy(n_list, err(end)*(n_list(end)./n_list))
+    xlabel('Number of Masses, $n$(-)', 'Interpreter', 'latex', 'FontSize',16);
+    ylable('Error $|\omega_{cont}-\omega_{disc}|$ (rad/s)', 'Interpreter', 'latex', 'F')
+
+    xlabel('Number of masses, $n$ (-)','Interpreter','latex','FontSize',16);
+ylabel('$|\omega_{cont}-\omega_{disc}|$ (rad/s)','Interpreter','latex','FontSize',16);
+title(sprintf('Frequency Error for Mode %d vs. Number of Masses',mode), ...
+      'Interpreter','latex','FontSize',18);
+set(gca,'TickLabelInterpreter','latex','FontSize',16);
+legend({'Error','$\propto 1/n$ reference'},'Interpreter','latex', ...
+       'FontSize',14,'Location','northeast');
+grid on
+
     
     % harmonics
     
