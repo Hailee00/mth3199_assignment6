@@ -21,8 +21,6 @@ function wave_mode()
     % continuous mode shape v discrete approx
     masses = [5 10 25 50];               
     figure();
-    plot(x_pos,x_cont(x_pos), 'k', 'LineWidth',2); hold on;
-    leg = {'Continuous (wave equation)'};
 
     for i = 1:length(masses)
         string_params.n = masses(i);
@@ -41,19 +39,19 @@ function wave_mode()
         U_d = U_d*sign(U_d'*U_c);
         U_d = U_d*(norm(U_c)/norm(U_d));
 
-        if n <= 10
-        plot(x_d,[0;U_d;0],'-o','LineWidth',2,'MarkerSize',6);
-        else
-        plot(x_d,[0;U_d;0],'--','LineWidth',2);
-        end
-        leg{end+1} = sprintf('Discrete, $n = %d$',n);
-        
-    end
+         
+        subplot(2,2,i);
+        plot(x_pos,x_cont(x_pos), 'k', 'LineWidth', 2); hold on;
+        plot(x_d,[0;U_d;0],'r--o','LineWidth',2,'MarkerSize',6);
         xlabel('$x$ (-)','Interpreter','latex', 'FontSize', 16); 
         ylabel('$u$ (-)','Interpreter','latex', 'FontSize', 16);
-        title('Mode Shape Comparison of Continuous vs. Discrete', 'Interpreter', 'Latex', 'FontSize', 20)
-        legend(leg,'Interpreter', 'latex','Location','southeast','FontSize',12);
+        title(sprintf('$n = %d$ Masses',n), 'Interpreter', 'Latex', 'FontSize', 20)
+        legend({'Continuous',sprintf('Discrete, $n = %d$',n)},'Interpreter', 'latex','Location','southeast','FontSize',12);
         set(gca,'TickLabelInterpreter','latex','FontSize',16);
+        
+    end
+    sgtitle('Mode Shape 3: Continuous vs. Discrete Approximations','Interpreter','latex','FontSize',20);
+
 
     %semilogy
     
