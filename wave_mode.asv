@@ -69,22 +69,35 @@ function wave_mode()
         err(i) = abs(omega_cont_n - omega_disc);
     end
 
-    figure();hold on;
-    semilogy(n_list,err)
-    semilogy(n_list, err(end)*(n_list(end)./n_list))
-    xlabel('Number of Masses, $n$(-)', 'Interpreter', 'latex', 'FontSize',16);
-    ylable('Error $|\omega_{cont}-\omega_{disc}|$ (rad/s)', 'Interpreter', 'latex', 'F')
-
-    xlabel('Number of masses, $n$ (-)','Interpreter','latex','FontSize',16);
-ylabel('$|\omega_{cont}-\omega_{disc}|$ (rad/s)','Interpreter','latex','FontSize',16);
-title(sprintf('Frequency Error for Mode %d vs. Number of Masses',mode), ...
-      'Interpreter','latex','FontSize',18);
-set(gca,'TickLabelInterpreter','latex','FontSize',16);
-legend({'Error','$\propto 1/n$ reference'},'Interpreter','latex', ...
-       'FontSize',14,'Location','northeast');
-grid on
+    figure();
+    semilogy(n_list,err,'LineWidth', 2)
+    hold on;
+    semilogy(n_list, err(end)*(n_list(end)./n_list), '--','LineWidth',2)
+    xlabel('Number of Masses, $n$ (-)', 'Interpreter', 'latex', 'FontSize',16);
+    ylabel('Error $|\omega_{cont}-\omega_{disc}|$ (rad/s)', 'Interpreter', 'latex', 'FontSize', 16)
+    title('Approximate Error for Mode 3 Frequency', 'Interpreter', 'latex', 'FontSize', 20)
+    set(gca,'TickLabelInterpreter','latex','FontSize',16);
+    legend('Error','$1/n$ reference', 'Interpreter', 'latex', 'FontSize', 14, 'Location', 'best' )
 
     
     % harmonics
+    n_cases = [5 50];
+    figure();
+
+    for j = 1:2
+        string_params.n = n_cases(j);
+        string_params.dx = string_length/(n+1);
+
+        [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
+        
+        omega_d = sqrt(sort(eig(K_mat,M_mat)));
+        k = (1:N)';
+        omega_c = wave_speed*pi*k/string_length;
+
+        subplot(2,1,j);
+        plot(k,omega_c,'ko','MarkerSize',8,'LineWidth',1.5); hold on
+    plot(k,omega_d,'r.','MarkerSize',18);
+    end
+
     
 end

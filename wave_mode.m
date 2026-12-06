@@ -81,5 +81,31 @@ function wave_mode()
 
     
     % harmonics
-    
+    n_cases = [5 50];
+    figure(); clf
+   
+    for j = 1:2
+        n = n_cases(j);
+        string_params.n = n;
+        string_params.dx = string_length/(n+1);
+
+        [M_mat,K_mat] = construct_2nd_order_matrices(string_params);
+        
+        omega_d = sqrt(sort(eig(K_mat,M_mat)));
+        k = (1:n)';
+        omega_c = wave_speed*pi*k/string_length;
+
+        subplot(2,1,j);
+        plot(k,omega_c,'k-o','MarkerSize',5,'LineWidth',2, 'MarkerFaceColor','k'); 
+        hold on;
+        plot(k,omega_d,'r-o','MarkerSize',5, 'LineWidth', 2, 'MarkerFaceColor','r');
+
+        xlabel('Harmonic Index, $n$ (-)','Interpreter','latex','FontSize',16);
+        ylabel('Frequency, $\omega$ (rad/s)','Interpreter','latex','FontSize',16);
+        title(sprintf('Resonant Frequencies with %d Masses',n),'Interpreter','latex','FontSize',20);
+        set(gca,'TickLabelInterpreter','latex','FontSize',16);
+        legend('Continuous','Discrete','Interpreter','latex','FontSize',14,'Location','southeast');
+    end
+
 end
+
